@@ -1,0 +1,20 @@
+subscription_id = "00000000-0000-0000-0000-000000000000"
+location        = "eastus"
+environment     = "prod"
+
+key_vault_admin_ip_ranges = ["203.0.113.0/24"]
+
+# Private API server only: reach it from inside the VNet (VPN, bastion or CI runner in the VNet).
+private_cluster = true
+
+general_pool = {
+  vm_size   = "Standard_D8s_v5"
+  min_nodes = 3
+  max_nodes = 10
+}
+
+gpu_pool = {
+  enabled   = true
+  vm_size   = "Standard_NC4as_T4_v3"
+  max_nodes = 2
+}

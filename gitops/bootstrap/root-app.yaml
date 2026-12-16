@@ -1,0 +1,21 @@
+# App of apps. Apply once by hand after installing ArgoCD:
+#   kubectl apply -n argocd -f gitops/bootstrap/
+# From then on, everything under gitops/apps is managed from Git.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/karthikrajaRagavan/multicloud-k8s-gitops-iac.git
+    targetRevision: main
+    path: gitops/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

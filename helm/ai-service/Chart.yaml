@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ai-service
+description: A stateless AI service on any Kubernetes cluster. Cloud identity, image and secrets come from values, so one chart serves GKE, EKS and AKS.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

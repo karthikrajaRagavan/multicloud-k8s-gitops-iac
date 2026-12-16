@@ -1,0 +1,43 @@
+# One file per cluster. ArgoCD ApplicationSets read every file in this folder.
+# Top block: who and how. The externalSecrets, platformConfig and aiService blocks come from
+# `terraform output -raw gitops_cluster_values`, except aiService.image.tag (set by the release
+# pipeline) and aiService.externalSecret.data (secret names in the cloud store).
+# Register the cluster in ArgoCD under the same name: argocd cluster add <context> --name <name>
+name: azure-dev
+cloud: azure
+env: dev
+autoSync: true
+
+# AKS Workload Identity: client ID annotation on the service account, opt-in label on the pod.
+externalSecrets:
+  serviceAccount:
+    annotations:
+      azure.workload.identity/client-id: 00000000-0000-0000-0000-000000000001
+      azure.workload.identity/tenant-id: 00000000-0000-0000-0000-000000000000
+  podLabels:
+    azure.workload.identity/use: "true"
+
+platformConfig:
+  secretStore:
+    provider:
+      azurekv:
+        vaultUrl: https://platform-dev-kv.vault.azure.net/
+        authType: WorkloadIdentity
+        serviceAccountRef:
+          name: external-secrets
+          namespace: external-secrets
+
+aiService:
+  image:
+    repository: platformdevimages.azurecr.io/ai-service
+    tag: "0.1.0"
+  serviceAccount:
+    annotations:
+      azure.workload.identity/client-id: 00000000-0000-0000-0000-000000000002
+      azure.workload.identity/tenant-id: 00000000-0000-0000-0000-000000000000
+  podLabels:
+    azure.workload.identity/use: "true"
+  externalSecret:
+    data:
+      - envName: API_KEY
+        remoteKey: ai-service-api-key

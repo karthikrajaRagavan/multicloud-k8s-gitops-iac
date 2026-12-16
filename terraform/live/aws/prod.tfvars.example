@@ -1,0 +1,18 @@
+region      = "us-east-1"
+environment = "prod"
+
+# Private API endpoint only: reach it from inside the VPC (VPN, bastion or CI runner in the VPC).
+endpoint_public_access = false
+
+general_pool = {
+  instance_types = ["m6i.xlarge"]
+  min_nodes      = 3
+  desired_nodes  = 3
+  max_nodes      = 10
+}
+
+gpu_pool = {
+  enabled        = true
+  instance_types = ["g6.xlarge"]
+  max_nodes      = 2
+}

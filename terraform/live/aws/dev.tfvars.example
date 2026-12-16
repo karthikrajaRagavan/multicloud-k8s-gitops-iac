@@ -1,0 +1,12 @@
+region      = "us-east-1"
+environment = "dev"
+
+endpoint_public_access = true
+public_access_cidrs    = ["203.0.113.0/24"]
+
+general_pool = {
+  instance_types = ["m6i.large"]
+  min_nodes      = 1
+  desired_nodes  = 2
+  max_nodes      = 3
+}

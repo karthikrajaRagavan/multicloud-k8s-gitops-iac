@@ -1,0 +1,51 @@
+# The AI service on every cluster. Size and availability come from values-<env>.yaml; image,
+# identity and secret names come from the cluster file. Dev clusters sync automatically; prod
+# clusters wait for someone to press Sync after the promotion pull request is merged.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: ai-service
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/karthikrajaRagavan/multicloud-k8s-gitops-iac.git
+        revision: main
+        files:
+          - path: gitops/clusters/*.yaml
+  template:
+    metadata:
+      name: "ai-service-{{ .name }}"
+      labels:
+        env: "{{ .env }}"
+        cloud: "{{ .cloud }}"
+    spec:
+      project: apps
+      source:
+        repoURL: https://github.com/karthikrajaRagavan/multicloud-k8s-gitops-iac.git
+        targetRevision: main
+        path: helm/ai-service
+        helm:
+          valueFiles:
+            - "values-{{ .env }}.yaml"
+      destination:
+        name: "{{ .name }}"
+        namespace: ai-service
+      syncPolicy:
+        syncOptions:
+          - CreateNamespace=true
+  templatePatch: |
+    spec:
+      source:
+        helm:
+          valuesObject: {{ .aiService | toJson }}
+      {{- if .autoSync }}
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+      {{- end }}

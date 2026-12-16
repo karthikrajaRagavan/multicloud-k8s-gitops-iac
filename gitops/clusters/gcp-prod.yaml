@@ -1,0 +1,34 @@
+# One file per cluster. ArgoCD ApplicationSets read every file in this folder.
+# Top block: who and how. The externalSecrets, platformConfig and aiService blocks come from
+# `terraform output -raw gitops_cluster_values`, except aiService.image.tag (set by the release
+# pipeline) and aiService.externalSecret.data (secret names in the cloud store).
+# Register the cluster in ArgoCD under the same name: argocd cluster add <context> --name <name>
+name: gcp-prod
+cloud: gcp
+env: prod
+autoSync: false   # prod changes are merged by pull request and synced by a person
+
+externalSecrets:
+  serviceAccount:
+    annotations:
+      iam.gke.io/gcp-service-account: platform-prod-external-secrets@my-project-prod.iam.gserviceaccount.com
+  podLabels: {}
+
+platformConfig:
+  secretStore:
+    provider:
+      gcpsm:
+        projectID: my-project-prod
+
+aiService:
+  image:
+    repository: us-central1-docker.pkg.dev/my-project-prod/platform-prod-images/ai-service
+    tag: "0.1.0"
+  serviceAccount:
+    annotations:
+      iam.gke.io/gcp-service-account: platform-prod-ai-service@my-project-prod.iam.gserviceaccount.com
+  podLabels: {}
+  externalSecret:
+    data:
+      - envName: API_KEY
+        remoteKey: platform-prod-ai-service-api-key

@@ -1,0 +1,40 @@
+# Two ArgoCD projects keep blast radius small.
+#   platform: cluster add-ons. May create cluster-scoped objects (CRDs, ClusterSecretStore).
+#   apps:     services. Namespaced objects only, in their own namespaces.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  description: Cluster add-ons and cloud-specific cluster configuration
+  sourceRepos:
+    - https://github.com/karthikrajaRagavan/multicloud-k8s-gitops-iac.git
+    - https://charts.external-secrets.io
+  destinations:
+    - name: "*"
+      namespace: external-secrets
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: apps
+  namespace: argocd
+spec:
+  description: Application workloads
+  sourceRepos:
+    - https://github.com/karthikrajaRagavan/multicloud-k8s-gitops-iac.git
+  destinations:
+    - name: "*"
+      namespace: ai-service
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceBlacklist:
+    - group: ""
+      kind: ResourceQuota
+    - group: ""
+      kind: LimitRange

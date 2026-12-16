@@ -1,0 +1,8 @@
+# secretStore.provider is the External Secrets provider block for this cluster's cloud. It comes
+# from `terraform output gitops_cluster_values`, for example:
+#   gcpsm:   { projectID: my-project }
+#   aws:     { service: SecretsManager, region: us-east-1 }
+#   azurekv: { vaultUrl: https://platform-dev-kv.vault.azure.net/, authType: WorkloadIdentity, serviceAccountRef: {...} }
+secretStore:
+  name: cloud-secrets
+  provider: {}

@@ -1,0 +1,5 @@
+apiVersion: v2
+name: platform-config
+description: Cluster-wide configuration that depends on the cloud, such as the External Secrets ClusterSecretStore.
+type: application
+version: 0.1.0

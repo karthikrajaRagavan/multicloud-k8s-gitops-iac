@@ -1,0 +1,13 @@
+project_id  = "my-project"
+region      = "us-central1"
+environment = "dev"
+
+master_authorized_cidrs = [
+  { cidr = "203.0.113.0/24", name = "office" },
+]
+
+general_pool = {
+  machine_type = "e2-standard-4"
+  min_nodes    = 1
+  max_nodes    = 3
+}

@@ -1,0 +1,58 @@
+# Cloud-specific cluster configuration (the ClusterSecretStore). It needs the External Secrets
+# CRDs, so it skips the dry run for missing kinds and retries until the operator is installed.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: platform-config
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/karthikrajaRagavan/multicloud-k8s-gitops-iac.git
+        revision: main
+        files:
+          - path: gitops/clusters/*.yaml
+  template:
+    metadata:
+      name: "platform-config-{{ .name }}"
+    spec:
+      project: platform
+      source:
+        repoURL: https://github.com/karthikrajaRagavan/multicloud-k8s-gitops-iac.git
+        targetRevision: main
+        path: platform
+      destination:
+        name: "{{ .name }}"
+        namespace: external-secrets
+      syncPolicy:
+        syncOptions:
+          - SkipDryRunOnMissingResource=true
+        retry:
+          limit: 10
+          backoff:
+            duration: 30s
+            factor: 2
+            maxDuration: 10m
+  templatePatch: |
+    spec:
+      source:
+        helm:
+          valuesObject:
+            secretStore:
+              provider: {{ .platformConfig.secretStore.provider | toJson }}
+      {{- if .autoSync }}
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - SkipDryRunOnMissingResource=true
+        retry:
+          limit: 10
+          backoff:
+            duration: 30s
+            factor: 2
+            maxDuration: 10m
+      {{- end }}
